@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BANK PRO CYBER PREMIUM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- TELA DE ACESSO (LOGIN / CADASTRO / RECUPERAÇÃO) -->
+    <div id="login-screen">
+        <div class="login-header">
+            <h1>LARANJEIRA BANK</h1>
+            <p>NEXT GENERATION BANK</p>
+        </div>
+        
+        <!-- Formulário de Login -->
+        <div id="login-form-container" class="auth-container">
+            <h2 class="auth-title">LOGIN</h2>
+            <div class="input-group">
+                <input type="text" id="login-username" class="auth-input" placeholder="USUÁRIO">
+            </div>
+            <div class="input-group">
+                <input type="password" id="login-password" class="auth-input" placeholder="SENHA">
+            </div>
+            <button class="btn-auth-main" onclick="handleLogin()">ENTRAR NO SISTEMA</button>
+            <div class="auth-options">
+                <p class="auth-switch">Não tem conta? <span onclick="toggleAuth('register')">Cadastre-se</span></p>
+                <p class="auth-switch"><span onclick="toggleAuth('forgot')">Esqueci minha senha</span></p>
+            </div>
+        </div>
+
+        <!-- Formulário de Cadastro -->
+        <div id="register-form-container" class="auth-container" style="display: none;">
+            <h2 class="auth-title">CADASTRO</h2>
+            <div class="input-group">
+                <input type="text" id="reg-username" class="auth-input" placeholder="ESCOLHA UM USUÁRIO">
+            </div>
+            <div class="input-group">
+                <input type="password" id="reg-password" class="auth-input" placeholder="CRIE UMA SENHA">
+            </div>
+            <div class="input-group">
+                <select id="reg-question" class="auth-input auth-select">
+                    <option value="" disabled selected>PERGUNTA DE SEGURANÇA</option>
+                    <option value="pet">Qual o nome do seu primeiro pet?</option>
+                    <option value="city">Em qual cidade você nasceu?</option>
+                    <option value="mother">Qual o nome da sua mãe?</option>
+                    <option value="car">Qual foi seu primeiro carro?</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <input type="text" id="reg-answer" class="auth-input" placeholder="SUA RESPOSTA">
+            </div>
+            <button class="btn-auth-main" onclick="handleRegister()">CRIAR CONTA CYBER</button>
+            <p class="auth-switch">Já tem conta? <span onclick="toggleAuth('login')">Fazer Login</span></p>
+        </div>
+
+        <!-- Formulário de Recuperação -->
+        <div id="forgot-form-container" class="auth-container" style="display: none;">
+            <h2 class="auth-title">RECUPERAR ACESSO</h2>
+            <div class="input-group">
+                <input type="text" id="forgot-username" class="auth-input" placeholder="DIGITE SEU USUÁRIO" onblur="loadSecurityQuestion()">
+            </div>
+            <div id="security-question-display" class="security-question-text">
+                Digite seu usuário para ver a pergunta.
+            </div>
+            <div class="input-group">
+                <input type="text" id="forgot-answer" class="auth-input" placeholder="SUA RESPOSTA">
+            </div>
+            <button class="btn-auth-main" onclick="handleRecover()">RECUPERAR SENHA</button>
+            <p class="auth-switch">Lembrou a senha? <span onclick="toggleAuth('login')">Voltar ao Login</span></p>
+        </div>
+
+        <div id="login-msg" class="login-msg">        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <h2>BANK PRO</h2>
+                <p>CYBER EDITION</p>
+            </div>
+
+            <div class="user-profile">
+                <div class="avatar" id="user-avatar">U</div>
+                <div class="user-info">
+                    <h3 id="user-name">Usuário</h3>
+                    <p>Conta Premium</p>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn btn-dep" onclick="deposit()">DEPOSITAR</button>
+                <button class="nav-btn btn-sac" onclick="withdraw()">SACAR</button>
+                <button class="nav-btn btn-pix" onclick="openModal('pix-modal')">PIX</button>
+
+                <button class="nav-btn" onclick="openModal('history-modal')">
+                    HISTÓRICO
+                </button>
+                <div class="ai-character-full" onclick="openModal('chat-modal')" title="Clique para falar comigo!">
+                    <img id="ai-body-img" src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663710572811/KkdoLUAZfrOYJxHu.png" alt="Assistente IA">
+                    <div class="ai-speech-bubble">Olá! Como posso ajudar?</div>
+                </div>
+
+                <!-- QR CODE DE ACESSO RÁPIDO -->
+                <div class="access-qrcode-container" onclick="zoomQRCode()">
+                    <p class="qrcode-label">ACESSO RÁPIDO</p>
+                    <div class="qrcode-box">
+                        <img id="access-qrcode-img" src="system_qrcode.png" alt="QR Code de Acesso">
+                    </div>
+                    <p style="font-size: 0.6rem; color: var(--text-secondary); margin-top: 5px;">CLIQUE PARA AMPLIAR</p>
+                </div>
+
+                <button class="nav-btn btn-out" onclick="logout()">LOGOUT</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <h1>Dashboard</h1>
+
+            <div class="balance-card">
+                <p>Saldo Atual</p>
+                <div class="amount" id="balance-amount">R$ 0.00</div>
+                <div class="selected-val">Valor selecionado: R$ <span id="op-value">100.00</span> (Use as setas ↑ ↓)</div>
+            </div>
+
+            <div class="graph-section">
+                <h2>Gráfico Financeiro</h2>
+                <div class="graph-container">
+                    <canvas id="finance-graph"></canvas>
+                </div>
+            </div>
+
+            <!-- SEÇÃO DE AVALIAÇÕES -->
+            <div class="reviews-section">
+                <h2>Avaliações dos Clientes</h2>
+                <div class="review-form">
+                    <div class="stars-input" id="stars-input">
+                        <span data-value="1">★</span>
+                        <span data-value="2">★</span>
+                        <span data-value="3">★</span>
+                        <span data-value="4">★</span>
+                        <span data-value="5">★</span>
+                    </div>
+                    <textarea id="review-text" placeholder="Conte sua experiência com o Bank Pro..."></textarea>
+                    <button class="btn-auth-main" onclick="submitReview()">ENVIAR AVALIAÇÃO</button>
+                </div>
+                <div id="reviews-container" class="reviews-container">
+                    <!-- Avaliações serão carregadas aqui -->
+                    <p style="color: var(--text-secondary);">Carregando avaliações...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============================================
+             PAINEL DE ANÚNCIOS - LADO DIREITO
+             ============================================= -->
+        <div class="ads-panel" id="ads-panel">
+            <div class="ads-carousel" id="ads-carousel">
+                <!-- ANÚNCIO 1: GitHub -->
+                <div class="ad-slide active" data-index="0">
+                    <a class="ad-card ad-github" href="https://github.com" target="_blank" rel="noopener">
+                        <span class="ad-sponsored-badge">PATROCINADO</span>
+                        <div class="ad-logo-wrapper">
+                            <img src="images/github.png" alt="GitHub Logo">
+                        </div>
+                        <div class="ad-info">
+                            <span class="ad-brand">GitHub</span>
+                            <span class="ad-tagline">Hospede seu código. Colabore com o mundo.</span>
+                        </div>
+                        <button class="ad-cta">Acessar agora</button>
+                    </a>
+                </div>
+
+                <!-- ANÚNCIO 2: Visual Studio Code -->
+                <div class="ad-slide" data-index="1">
+                    <a class="ad-card ad-vscode" href="https://code.visualstudio.com" target="_blank" rel="noopener">
+                        <span class="ad-sponsored-badge">PATROCINADO</span>
+                        <div class="ad-logo-wrapper">
+                            <img src="images/vscode.png" alt="VS Code Logo">
+                        </div>
+                        <div class="ad-info">
+                            <span class="ad-brand">VS Code</span>
+                            <span class="ad-tagline">O editor de código mais poderoso e gratuito.</span>
+                        </div>
+                        <button class="ad-cta">Baixar grátis</button>
+                    </a>
+                </div>
+
+                <!-- ANÚNCIO 3: Banco do Brasil -->
+                <div class="ad-slide" data-index="2">
+                    <a class="ad-card ad-bb" href="https://www.bb.com.br" target="_blank" rel="noopener">
+                        <span class="ad-sponsored-badge">PATROCINADO</span>
+                        <div class="ad-logo-wrapper" style="background: #ffcc00; border-radius: 0.8rem;">
+                            <img src="images/bb.png" alt="Banco do Brasil Logo">
+                        </div>
+                        <div class="ad-info">
+                            <span class="ad-brand">Banco do Brasil</span>
+                            <span class="ad-tagline">Soluções financeiras para você e sua empresa.</span>
+                        </div>
+                        <button class="ad-cta">Abrir conta</button>
+                    </a>
+                </div>
+
+                <!-- ANÚNCIO 4: Alura -->
+                <div class="ad-slide" data-index="3">
+                    <a class="ad-card ad-alura" href="https://www.alura.com.br" target="_blank" rel="noopener">
+                        <span class="ad-sponsored-badge">PATROCINADO</span>
+                        <div class="ad-logo-wrapper" style="background: #ffffff; border-radius: 0.8rem;">
+                            <img src="images/alura.png" alt="Alura Logo">
+                        </div>
+                        <div class="ad-info">
+                            <span class="ad-brand">Alura</span>
+                            <span class="ad-tagline">Aprenda tecnologia com os melhores cursos online.</span>
+                        </div>
+                        <button class="ad-cta">Ver cursos</button>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Indicadores -->
+            <div class="ads-indicators" id="ads-indicators">
+                <div class="ads-dot active" onclick="goToAd(0)"></div>
+                <div class="ads-dot" onclick="goToAd(1)"></div>
+                <div class="ads-dot" onclick="goToAd(2)"></div>
+                <div class="ads-dot" onclick="goToAd(3)"></div>
+            </div>
+
+            <!-- Barra de progresso -->
+            <div class="ads-progress-bar">
+                <div class="ads-progress-fill" id="ads-progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PIX -->
+    <div id="pix-modal" class="modal">
+        <div class="modal-content">
+            <h2>ÁREA PIX</h2>
+            <p>Transferência instantânea</p>
+            
+            <div style="text-align: left; margin-bottom: 10px;">Digite a chave PIX:</div>
+            <input type="text" id="pix-key" class="modal-input" placeholder="Chave PIX">
+            
+            <div style="font-size: 36px; color: var(--accent-green); margin-bottom: 10px;">
+                Valor: R$ <span id="pix-val-display">100.00</span>
+            </div>
+
+            <!-- QR Code Visível -->
+            <div id="pix-qrcode-wrapper" style="display: block !important; visibility: visible !important; margin: 20px auto; width: 160px; height: 160px; background: #ffffff; padding: 10px; border-radius: 12px; box-shadow: 0 0 20px rgba(255,255,255,0.2);">
+                <img id="pix-qrcode-img" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=LaranjeiraBankPix" alt="QR Code PIX" style="width: 100%; height: 100%; display: block !important;">
+            </div>
+
+            <div id="pix-msg" style="color: #facc15; margin-bottom: 20px; height: 24px;"></div>
+
+            <div class="modal-actions">
+                <button class="btn-modal-send" onclick="sendPix()">ENTER = ENVIAR</button>
+                <button class="btn-modal-close" onclick="closeModal('pix-modal')">ESC = SAIR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHAT -->
+    <div id="chat-modal" class="modal">
+        <div class="modal-content chat-content">
+            <h2>CHATBOT IA</h2>
+            <div class="chat-history" id="chat-history">
+                Pergunte qualquer coisa para a IA.
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" class="modal-input" placeholder="Digite sua pergunta..." style="margin-bottom: 0;">
+                <button class="btn-modal-send" onclick="askIA()">PERGUNTAR</button>
+            </div>
+
+            <div class="modal-actions" style="justify-content: space-between;">
+                <span style="color: var(--accent-green);">ENTER = Perguntar</span>
+                <span style="color: var(--accent-red);">ESC = Fechar</span>
+                <button class="btn-modal-close" onclick="closeModal('chat-modal')">FECHAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL QR CODE AMPLIADO -->
+    <div id="qrcode-modal" class="modal" onclick="closeModal('qrcode-modal')">
+        <div class="modal-content" style="max-width: 400px; text-align: center; background: white;">
+            <h2 style="color: black; margin-bottom: 20px;">ESCANEIE PARA ACESSAR</h2>
+            <img id="zoomed-qrcode-img" src="system_qrcode.png" alt="QR Code Ampliado" style="width: 100%; height: auto;">
+            <p style="color: #666; margin-top: 20px;">Clique em qualquer lugar para fechar</p>
+        </div>
+    </div>
+
+    <!-- MODAL HISTÓRICO -->
+    <div id="history-modal" class="modal">
+        <div class="modal-content">
+            <h2>HISTÓRICO DE TRANSAÇÕES</h2>
+
+            <div class="history-list" id="history-modal-list"
+                 style="
+                 max-height:400px;
+                 overflow-y:auto;
+                 margin-top:20px;
+                 margin-bottom:20px;">
+            </div>
+
+            <button class="btn-modal-close" onclick="closeModal('history-modal')">FECHAR</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyC6Ha6AyedZCKzYCuC-EsR7ySi8LBl4QP0",
+          authDomain: "sistema-bancario-5cced.firebaseapp.com",
+          projectId: "sistema-bancario-5cced",
+          storageBucket: "sistema-bancario-5cced.firebasestorage.app",
+          messagingSenderId: "646924518339",
+          appId: "1:646924518339:web:a0ffd4b3c17c6da8fc3376",
+          measurementId: "G-8C378T4B8H"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.db = db;
+        window.fbAddDoc = addDoc;
+        window.fbCollection = collection;
+        window.fbQuery = query;
+        window.fbOrderBy = orderBy;
+        window.fbOnSnapshot = onSnapshot;
+        window.fbTimestamp = serverTimestamp;
+        window.fbUpdateDoc = updateDoc;
+        window.fbDeleteDoc = deleteDoc;
+        window.fbDoc = doc;
+    </script>
+    <script type="module" src="script.js"></script>
+</body>
+</html>
